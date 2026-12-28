@@ -1,0 +1,71 @@
+name: contest
+on:
+  workflow_dispatch:
+jobs:
+  contest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > contest.py <<'END'
+          import bot
+          days = bot.get_days()
+          c = [d[3] for d in days]
+          COST, SPLIT = 0.001, "2023-12-22"
+
+          def avg(i, n):
+              return sum(c[i - n + 1:i + 1]) / n
+
+          def dip(i, held):
+              moves = [c[i] - c[i - 1], c[i - 1] - c[i - 2]]
+              total = sum(abs(m) for m in moves)
+              rsi = 100 * sum(m for m in moves if m > 0) / total if total else 50
+              if held:
+                  return c[i] <= avg(i, 5)
+              return rsi < 10 and c[i] > avg(i, 200)
+
+          rules = {
+              "Buy and hold": lambda i, held: True,
+              "20/50 average (current)": lambda i, held: avg(i, 20) > avg(i, 50),
+              "Above 200-day average": lambda i, held: c[i] > avg(i, 200),
+              "50/200 average": lambda i, held: avg(i, 50) > avg(i, 200),
+              "6-month momentum": lambda i, held: c[i] > c[i - 126],
+              "Buy the dip": dip,
+          }
+
+          def run(rule, start, end):
+              cash, shares, want = 1.0, 0.0, rule(start - 1, False)
+              peak, worst, value = 1.0, 0.0, 1.0
+              for i in range(start, end):
+                  price = days[i][1]          # act at the open after the signal
+                  if want and not shares:
+                      shares, cash = cash * (1 - COST) / price, 0.0
+                  elif not want and shares:
+                      cash, shares = shares * price * (1 - COST), 0.0
+                  value = cash + shares * c[i]
+                  peak = max(peak, value)
+                  worst = max(worst, 1 - value / peak)
+                  want = rule(i, shares > 0)
+              yearly = value ** (252 / (end - start)) - 1
+              return value - 1, worst, yearly / worst if worst else 0
+
+          def row(name, r):
+              return f"| {name} | {r[0]:+.1%} | {r[1]:.1%} | {r[2]:.2f} |"
+
+          head = ["| Strategy | Return | Worst drop | Score |", "|---|---|---|---|"]
+          cut = next(i for i, d in enumerate(days) if d[0] >= SPLIT)
+          train = {n: run(r, 200, cut) for n, r in rules.items()}
+          best = max((n for n in rules if n != "Buy and hold"), key=lambda n: train[n][2])
+          test = run(rules[best], cut, len(days))
+          hold = run(rules["Buy and hold"], cut, len(days))
+          passed = test[0] > hold[0] and test[1] <= hold[1]
+
+          out = ["## Round 1: older data", ""] + head
+          out += [row(n, r) for n, r in train.items()]
+          out += ["", f"## Final: {best}, {SPLIT} to {days[-1][0]}", ""] + head
+          out += [row(best, test), row("Buy and hold", hold)]
+          out += ["", "## RESULT: " + ("PASSED" if passed else "FAILED"), "",
+                  "All money in or out. 0.1% cost per trade. No dividends or cash interest."]
+          print("\n".join(out))
+          END
+          python3 contest.py | tee -a "$GITHUB_STEP_SUMMARY"
