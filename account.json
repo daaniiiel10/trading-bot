@@ -3,8 +3,11 @@
  "shares": 0.0,
  "entry": 0.0,
  "pending": null,
- "last_date": "2026-12-24",
- "price": 740.22998046875,
+ "last_date": "2026-12-28",
+ "price": 738.5800170898438,
  "history": [],
- "halted": false
+ "halted": false,
+ "peak": 1000.0,
+ "worst": 0.0,
+ "closed": []
 }
