@@ -4,7 +4,7 @@
 
 - Cash: $1,000.00
 - Holding: 0.0000 shares of SPY
-- Last price: $729.61 on 2026-12-30
+- Last price: $723.41 on 2026-12-31
 - Next trading day: no trade
 - Safety halt: off
 
@@ -16,7 +16,7 @@ No trades yet.
 
 | Period | Bot | Worst drop | Buy and hold | Trades | Win rate | Profit factor | Halted |
 |---|---|---|---|---|---|---|---|
-| 2017-03-15 to 2023-12-27 | +1.2% | 1.3% | +99.4% | 16 | 50% | 1.88 | no |
-| 2023-12-28 to 2026-12-30 | +0.8% | 0.4% | +53.1% | 6 | 83% | 5.08 | no |
+| 2017-03-15 to 2023-12-28 | +1.2% | 1.3% | +99.5% | 16 | 50% | 1.88 | no |
+| 2023-12-29 to 2026-12-31 | +0.8% | 0.4% | +52.2% | 6 | 83% | 5.23 | no |
 
 Dividends are not counted. Buy and hold is 100% invested; the bot uses about 3% per trade.
